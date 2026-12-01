@@ -1,0 +1,51 @@
+[submodule "fzf"]
+	path = pack/plugins/start/fzf
+	url = https://github.com/junegunn/fzf.git
+	shallow = true
+[submodule "fzf.vim"]
+	path = pack/plugins/start/fzf.vim
+	url = https://github.com/junegunn/fzf.vim.git
+	shallow = true
+[submodule "lightline.vim"]
+	path = pack/plugins/start/lightline.vim
+	url = https://github.com/itchyny/lightline.vim.git
+	shallow = true
+[submodule "lsp"]
+	path = pack/plugins/start/lsp
+	url = https://github.com/yegappan/lsp.git
+	shallow = true
+[submodule "vim-commentary"]
+	path = pack/plugins/start/vim-commentary
+	url = https://github.com/tpope/vim-commentary.git
+	shallow = true
+[submodule "vim-dim"]
+	path = pack/plugins/start/vim-dim
+	url = https://github.com/jeffkreeftmeijer/vim-dim.git
+	shallow = true
+[submodule "vim-doge"]
+	path = pack/plugins/start/vim-doge
+	url = https://github.com/kkoomen/vim-doge.git
+	shallow = true
+[submodule "vim-fugitive"]
+	path = pack/plugins/start/vim-fugitive
+	url = https://github.com/tpope/vim-fugitive.git
+	shallow = true
+[submodule "vim-gitgutter"]
+	path = pack/plugins/start/vim-gitgutter
+	url = https://github.com/airblade/vim-gitgutter.git
+	shallow = true
+[submodule "vim-oscyank"]
+	path = pack/plugins/start/vim-oscyank
+	url = https://github.com/ojroques/vim-oscyank.git
+	shallow = true
+[submodule "pack/plugins/start/ale"]
+	path = pack/plugins/start/ale
+	url = https://github.com/dense-analysis/ale.git
+[submodule "pack/plugins/start/vim-context-commentstring"]
+	path = pack/plugins/start/vim-context-commentstring
+	url = https://github.com/suy/vim-context-commentstring.git
+	shallow = true
+[submodule "pack/plugins/start/vim-jsx-pretty"]
+	path = pack/plugins/start/vim-jsx-pretty
+	url = https://github.com/MaxMEllon/vim-jsx-pretty.git
+	shallow = true
