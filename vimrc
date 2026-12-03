@@ -40,6 +40,9 @@ set signcolumn=yes
 set laststatus=0
 # set colorcolumn=120
 
+# Disable terminal cursor blinking control
+set t_RC=
+
 # Editing behavior
 set backspace=indent,eol,start
 set splitbelow
