@@ -22,10 +22,10 @@ set smartindent
 set showmatch
 
 # Line numbers and scrolling
-set number
-set relativenumber
+# set number
+# set relativenumber
 set scrolloff=8
-set cursorline
+# set cursorline
 
 # Search
 set ignorecase
@@ -37,7 +37,7 @@ set hlsearch
 set background=dark
 set termguicolors
 set signcolumn=yes
-set laststatus=2
+set laststatus=0
 # set colorcolumn=120
 
 # Editing behavior
@@ -168,6 +168,20 @@ xnoremap <silent> <leader>lly :<C-U>call g:CopyMention(line("'<"), line("'>"))<C
 
 colorscheme grim
 
+# Keep the gutter background transparent.
+for group in ['LineNr', 'LineNrAbove', 'LineNrBelow', 'CursorLineNr', 'SignColumn', 'FoldColumn']
+    execute 'highlight ' .. group .. ' guibg=NONE ctermbg=NONE'
+endfor
+
+# Keep syntax parsing, but render syntax as plain text.
+for group in [
+    'Comment', 'Constant', 'Identifier', 'Statement',
+    'PreProc', 'Type', 'Special', 'Underlined',
+]
+    execute 'highlight! link ' .. group .. ' Normal'
+endfor
+
+
 # =============================================================================
 # FZF
 # =============================================================================
@@ -219,54 +233,6 @@ nnoremap <leader>fs :Rg <C-r><C-w><CR>
 nnoremap <leader>fg :Rg<Space>
 nnoremap <leader>fc :execute 'Rg ' .. expand('%:t:r')<CR>
 nnoremap <leader>fi :Files ~/.vim<CR>
-
-
-# =============================================================================
-# Lightline
-# =============================================================================
-
-g:lightline = {
-    'colorscheme': '16color',
-    'active': {
-        'left': [
-            ['mode', 'paste'],
-            ['gitbranch', 'readonly', 'filename', 'modified'],
-        ],
-        'right': [
-            ['diagnostic_errors'],
-            ['lineinfo'],
-            ['fileformat', 'fileencoding', 'filetype'],
-        ],
-    },
-    'component_function': {
-        'gitbranch': 'FugitiveHead',
-        'filename': 'g:LightlineFilename',
-    },
-    'component_expand': {
-        'diagnostic_errors': 'g:LightlineDiagnosticErrors',
-    },
-    'component_type': {
-        'diagnostic_errors': 'error',
-    },
-}
-
-def g:LightlineFilename(): string
-    var filename = expand('%:t')
-    return filename !=# '' ? filename : '[No Name]'
-enddef
-
-# LSP diagnostics are sent to ALE, so this count includes both LSP and ALE.
-def g:LightlineDiagnosticErrors(): string
-    var counts = ale#statusline#Count(bufnr())
-    var errors = counts.error + counts.style_error
-    return errors > 0 ? printf('● %d', errors) : ''
-enddef
-
-augroup lightline_diagnostics
-    autocmd!
-    # Expanded components are cached, so rebuild Lightline after diagnostics change.
-    autocmd User ALELintPost call lightline#update()
-augroup END
 
 
 # =============================================================================
