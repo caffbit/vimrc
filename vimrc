@@ -329,24 +329,6 @@ def g:SetupLsp()
                 },
             },
         },
-        {
-            'name': 'vscode-html-server',
-            'filetype': ['html'],
-            'path': LspNodeServerPath('vscode-html-language-server'),
-            'args': ['--stdio'],
-        },
-        {
-            'name': 'vscode-css-server',
-            'filetype': ['css', 'scss', 'sass', 'less'],
-            'path': LspNodeServerPath('vscode-css-language-server'),
-            'args': ['--stdio'],
-        },
-        {
-            'name': 'vscode-json-server',
-            'filetype': ['json', 'jsonc'],
-            'path': LspNodeServerPath('vscode-json-language-server'),
-            'args': ['--stdio'],
-        },
     ])
 enddef
 
