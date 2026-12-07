@@ -190,7 +190,7 @@ endfor
 # =============================================================================
 
 # Keep the Vim colorscheme unchanged, but use habamax's palette in fzf.
-highlight FzfHabamaxNormal  guifg=#bcbcbc guibg=#1c1c1c ctermfg=250 ctermbg=234
+highlight FzfHabamaxNormal  guifg=#bcbcbc guibg=NONE ctermfg=250 ctermbg=NONE
 highlight FzfHabamaxCurrent guifg=#bcbcbc guibg=#303030 ctermfg=250 ctermbg=236
 highlight FzfHabamaxMuted   guifg=#767676 guibg=NONE    ctermfg=243 ctermbg=NONE
 highlight FzfHabamaxBorder  guifg=#585858 guibg=NONE    ctermfg=240 ctermbg=NONE
@@ -242,8 +242,8 @@ nnoremap <leader>fi :Files ~/.vim<CR>
 # LSP
 # =============================================================================
 
-# Prefer a project-local Node executable, then PATH.
-def LspNodeServerPath(command: string): string
+# Find a project-local Node executable by walking up from the current file.
+def LspProjectServerPath(command: string): string
     for start in [expand('%:p:h'), getcwd()]
         var dir = fnamemodify(start, ':p')
         while !empty(dir)
@@ -260,19 +260,36 @@ def LspNodeServerPath(command: string): string
         endwhile
     endfor
 
+    return ''
+enddef
+
+# Prefer a project-local Node executable, then PATH.
+def LspNodeServerPath(command: string): string
+    var project_path = LspProjectServerPath(command)
+    if !empty(project_path)
+        return project_path
+    endif
+
     var path = exepath(command)
     return empty(path) ? command : path
 enddef
 
-# Use the mise-managed TypeScript installation for standalone files.
-def TypescriptFallbackPath(): string
-    var root = trim(system('mise where npm:typescript 2>/dev/null'))
-    if v:shell_error != 0
-        return ''
+# Prefer a project-local TypeScript 7 LSP, then the mise-managed global one.
+def TypescriptLspPath(): string
+    var project_path = LspProjectServerPath('tsc')
+    if !empty(project_path)
+        return project_path
     endif
 
-    var path = root .. '/node_modules/typescript/lib/tsserver.js'
-    return filereadable(path) ? path : ''
+    var root = trim(system('mise where npm:typescript 2>/dev/null'))
+    if v:shell_error == 0
+        var global_path = root .. '/node_modules/.bin/tsc'
+        if executable(global_path)
+            return global_path
+        endif
+    endif
+
+    return LspNodeServerPath('tsc')
 enddef
 
 # Packages are loaded after vimrc, so wait for LspSetup.
@@ -286,13 +303,10 @@ def g:SetupLsp()
 
     g:LspAddServer([
         {
-            'name': 'tsserver',
+            'name': 'typescript',
             'filetype': ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'],
-            'path': LspNodeServerPath('typescript-language-server'),
-            'args': ['--stdio'],
-            'initializationOptions': {
-                'tsserver': { 'fallbackPath': TypescriptFallbackPath() }
-            },
+            'path': TypescriptLspPath(),
+            'args': ['--lsp', '--stdio'],
         },
         {
             'name': 'tailwindcss',
@@ -379,13 +393,88 @@ g:ale_virtualtext_single = 0
 g:ale_disable_lsp = 1
 g:ale_fix_on_save = 1
 
-# Preserve settings for other languages. ALE prefers project-local executables.
+# Preserve settings for other languages. oxlint and oxfmt are integrated with
+# ALE so linting and formatting use the same project-local executable lookup.
 g:ale_linters = get(g:, 'ale_linters', {})
 g:ale_fixers = get(g:, 'ale_fixers', {})
 
+def OxfmtFix(buffer: number): dict<any>
+    var executable = ale#path#FindNearestExecutable(buffer, ['node_modules/.bin/oxfmt'])
+    if empty(executable)
+        executable = exepath('oxfmt')
+    endif
+    if empty(executable)
+        executable = 'oxfmt'
+    endif
+
+    return {
+        'command': ale#Escape(executable) .. ' --stdin-filepath %s',
+    }
+enddef
+
+def OxlintExecutable(buffer: number): string
+    var executable = ale#path#FindNearestExecutable(buffer, ['node_modules/.bin/oxlint'])
+    if empty(executable)
+        executable = exepath('oxlint')
+    endif
+    return empty(executable) ? 'oxlint' : executable
+enddef
+
+def OxlintCommand(buffer: number): string
+    return ale#Escape(OxlintExecutable(buffer)) .. ' --format json %t'
+enddef
+
+def OxlintHandler(buffer: number, lines: list<string>): list<dict<any>>
+    try
+        var result = json_decode(join(lines, "\n"))
+    catch
+        return []
+    endtry
+
+    var problems: list<dict<any>> = []
+    for diagnostic in get(result, 'diagnostics', [])
+        var labels = get(diagnostic, 'labels', [])
+        var label = empty(labels) ? {} : labels[0]
+        var span = get(label, 'span', {})
+        var severity = get(diagnostic, 'severity', 'error')
+        var type = severity ==# 'warning' ? 'W' : 'E'
+        var column = get(span, 'column', 1)
+        var length = get(span, 'length', 1)
+
+        problems->add({
+            'lnum': get(span, 'line', 1),
+            'col': column,
+            'end_col': column + length - 1,
+            'type': type,
+            'text': get(diagnostic, 'message', 'Oxlint diagnostic'),
+            'code': get(diagnostic, 'code', ''),
+        })
+    endfor
+
+    return problems
+enddef
+
 const ALE_JS_FILETYPES = ['javascript', 'javascriptreact', 'typescript', 'typescriptreact']
 
+def g:SetupAleTools()
+    for filetype in ALE_JS_FILETYPES
+        ale#linter#Define(filetype, {
+            'name': 'oxlint',
+            'executable': function('OxlintExecutable'),
+            'command': function('OxlintCommand'),
+            'cwd': '%s:h',
+            'lint_file': 1,
+            'callback': function('OxlintHandler'),
+        })
+    endfor
+enddef
+
 for filetype in ALE_JS_FILETYPES
-    g:ale_linters[filetype] = ['eslint']
-    g:ale_fixers[filetype] = ['prettier']
+    g:ale_linters[filetype] = ['oxlint']
+    g:ale_fixers[filetype] = [function('OxfmtFix')]
 endfor
+
+augroup ale_setup
+    autocmd!
+    autocmd VimEnter * call g:SetupAleTools()
+augroup END
