@@ -203,10 +203,10 @@ highlight FzfHabamaxCyan    guifg=#87afaf guibg=NONE    ctermfg=109 ctermbg=NONE
 if exists('$TMUX') || exists('$ZELLIJ')
   # See `--popup` option in `man fzf` for available options
   # [center|top|bottom|left|right][,SIZE[%]][,SIZE[%]]
-  let g:fzf_layout = { 'popup': '95%,95%' }
+  g:fzf_layout = { 'popup': '95%,95%' }
 else
   # Configure the Vim popup window in case not on the multiplexer
-  let g:fzf_layout = { 'window': { 'width': 0.95, 'height': 0.95 } }
+  g:fzf_layout = { 'window': { 'width': 0.95, 'height': 0.95 } }
 endif
 
 g:fzf_colors = {
