@@ -200,17 +200,22 @@ highlight FzfHabamaxOrange  guifg=#ffaf5f guibg=NONE    ctermfg=215 ctermbg=NONE
 highlight FzfHabamaxPurple  guifg=#af87af guibg=NONE    ctermfg=139 ctermbg=NONE
 highlight FzfHabamaxCyan    guifg=#87afaf guibg=NONE    ctermfg=109 ctermbg=NONE
 
-# Force fzf to use a Vim popup. Recent fzf versions prefer a native tmux
-# floating pane, whose creation clears the tmux window's zoom state.
-g:fzf_layout = {'window': {'width': 0.9, 'height': 0.9}}
+if exists('$TMUX') || exists('$ZELLIJ')
+  # See `--popup` option in `man fzf` for available options
+  # [center|top|bottom|left|right][,SIZE[%]][,SIZE[%]]
+  let g:fzf_layout = { 'popup': '95%,95%' }
+else
+  # Configure the Vim popup window in case not on the multiplexer
+  let g:fzf_layout = { 'window': { 'width': 0.95, 'height': 0.95 } }
+endif
 
 g:fzf_colors = {
     'fg':         ['fg', 'FzfHabamaxNormal'],
-    'bg':         ['bg', 'FzfHabamaxNormal'],
+    'bg':         ['bg', 'NONE'],
     'query':      ['fg', 'FzfHabamaxNormal'],
     'disabled':   ['fg', 'FzfHabamaxMuted'],
     'fg+':        ['fg', 'FzfHabamaxCurrent'],
-    'bg+':        ['bg', 'FzfHabamaxCurrent'],
+    'bg+':        ['bg', 'NONE'],
     'hl':         ['fg', 'FzfHabamaxGreen'],
     'hl+':        ['fg', 'FzfHabamaxYellow'],
     'info':       ['fg', 'FzfHabamaxMuted'],
@@ -222,7 +227,7 @@ g:fzf_colors = {
     'spinner':    ['fg', 'FzfHabamaxCyan'],
     'header':     ['fg', 'FzfHabamaxMuted'],
     'preview-fg': ['fg', 'FzfHabamaxNormal'],
-    'preview-bg': ['bg', 'FzfHabamaxNormal'],
+    'preview-bg': ['bg', 'NONE]'],
 }
 
 # FZF keybindings
